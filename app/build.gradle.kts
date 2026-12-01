@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "dev.samueldianela.aodwall"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "dev.samueldianela.aodwall"
