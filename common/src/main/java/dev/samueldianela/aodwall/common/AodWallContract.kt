@@ -19,6 +19,9 @@ object AodWallContract {
     const val KEY_VERSION = "config_version"
     const val KEY_IMAGE_VERSION = "image_version"
 
+    /** Samsung Secure setting that makes AOD paint the lock-screen wallpaper. */
+    const val KEY_AOD_WALLPAPER_SETTING = "aod_show_lockscreen_wallpaper"
+
     const val FIT_COVER = "cover"
     const val FIT_CONTAIN = "contain"
 

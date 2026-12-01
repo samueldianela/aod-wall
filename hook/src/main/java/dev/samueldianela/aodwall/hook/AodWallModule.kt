@@ -40,6 +40,9 @@ class AodWallModule : XposedModule() {
     @Volatile
     private var lastEnabled = false
 
+    @Volatile
+    private var settingForcedLogged = false
+
     private var cachedBitmap: Bitmap? = null
     private var cachedVersion = Long.MIN_VALUE
 
@@ -58,9 +61,38 @@ class AodWallModule : XposedModule() {
         info("package ready: $pkg sdk=${Build.VERSION.SDK_INT}")
         if (pkg == AodWallContract.SYSTEMUI_PACKAGE) hookDozing(param.classLoader)
 
+        hookWallpaperSetting()
         hookWallpaperManager()
         hookBitmapFactory()
         hookAodCandidates(param.classLoader)
+    }
+
+    /**
+     * Samsung only paints the lock wallpaper in AOD when this Secure setting is on. Reporting it
+     * as on inside the AOD/SystemUI processes lets AOD Wall work without another enabler module.
+     */
+    private fun hookWallpaperSetting() {
+        for (name in SETTING_CLASSES) {
+            val cls = runCatching {
+                Class.forName(name, false, javaClass.classLoader)
+            }.getOrNull() ?: continue
+            cls.declaredMethods
+                .filter { it.name in SETTING_GETTERS }
+                .forEach { method ->
+                    hookSafely(method) { chain ->
+                        val key = chain.args.getOrNull(1) as? String
+                        if (key != null && isWallpaperSetting(key) && enabled()) {
+                            if (!settingForcedLogged) {
+                                settingForcedLogged = true
+                                info("forcing $key=1 for AOD wallpaper")
+                            }
+                            if (method.returnType == java.lang.Integer.TYPE) 1 else "1"
+                        } else {
+                            chain.proceed()
+                        }
+                    }
+                }
+        }
     }
 
     private fun hookWallpaperManager() {
@@ -221,6 +253,12 @@ class AodWallModule : XposedModule() {
         return lower.contains("wallpaper") || lower.contains("wall_") || lower.contains("lock_wall")
     }
 
+    private fun isWallpaperSetting(key: String): Boolean {
+        val lower = key.lowercase()
+        return lower == AodWallContract.KEY_AOD_WALLPAPER_SETTING ||
+            (lower.contains("aod") && lower.contains("wallpaper"))
+    }
+
     private fun calledFromAod(): Boolean {
         val stack = Thread.currentThread().stackTrace
         for (frame in stack) {
@@ -246,13 +284,28 @@ class AodWallModule : XposedModule() {
     private companion object {
         const val PREFS_TTL_MS = 1_000L
 
+        val SETTING_CLASSES = listOf(
+            "android.provider.Settings\$Secure",
+            "android.provider.Settings\$System",
+            "android.provider.Settings\$Global",
+        )
+
+        val SETTING_GETTERS = setOf("getInt", "getIntForUser", "getString", "getStringForUser")
+
         val CANDIDATE_CLASSES = listOf(
+            "com.samsung.android.app.aodservice.AODService",
+            "com.samsung.android.app.aodservice.AODMainService",
             "com.samsung.android.app.aodservice.utils.AODUtils",
+            "com.samsung.android.app.aodservice.utils.WallpaperUtils",
             "com.samsung.android.app.aodservice.aod.AODManager",
+            "com.samsung.android.app.aodservice.aod.AODService",
             "com.samsung.android.app.aodservice.aod.AODWallpaperManager",
             "com.samsung.android.app.aodservice.wallpaper.AODWallpaper",
+            "com.samsung.android.app.aodservice.wallpaper.AODWallpaperHelper",
+            "com.samsung.android.app.aodservice.wallpaper.AODWallpaperManager",
             "com.samsung.android.app.aodservice.wallpaper.WallpaperManager",
             "com.samsung.android.uniform.wallpaper.WallpaperManager",
+            "com.android.systemui.aod.AODWallpaperController",
         )
     }
 }

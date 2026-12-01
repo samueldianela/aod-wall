@@ -14,7 +14,7 @@ module is disabled, One UI falls back to your normal lock screen wallpaper.
 
 - Samsung device on One UI **8.0–9.x**
 - Root and a recent **LSPosed** build (libxposed API 101+)
-- Always On Display enabled, with **Show lock screen wallpaper** turned on
+- Always On Display enabled (AOD Wall forces **Show lock screen wallpaper** while enabled)
 - A photo you want on AOD
 
 ## Install

@@ -34,13 +34,16 @@ hook caches the decoded bitmap by version and re-reads preferences at most once 
 
 Scope: `com.samsung.android.app.aodservice` (all its processes) and `com.android.systemui`.
 
-1. **WallpaperManager** — all `getDrawable` / `getBitmap` overloads. If AOD is active, returns a
+1. **AOD wallpaper setting** — `Settings.Secure/System/Global.getInt*` and `getString*` report
+   `aod_show_lockscreen_wallpaper` as `1` in the scoped processes while enabled, so a separate
+   lock-screen-wallpaper enabler module is not required.
+2. **WallpaperManager** — all `getDrawable` / `getBitmap` overloads. If AOD is active, returns a
    `BitmapDrawable` / `Bitmap` of the AOD image.
-2. **BitmapFactory.decodeFile(String, …)** — only for paths containing `wallpaper`, `wall_`, or
+3. **BitmapFactory.decodeFile(String, …)** — only for paths containing `wallpaper`, `wall_`, or
    `lock_wall`, so icons and AOD assets are never replaced.
-3. **System UI dozing** — hooks `com.android.systemui.doze.PluginAODManager.setIsDozing` /
+4. **System UI dozing** — hooks `com.android.systemui.doze.PluginAODManager.setIsDozing` /
    `setDozing` to track when AOD is visible.
-4. **Aggressive fallback (opt-in)** — for known AOD classes, hooks methods whose name contains
+5. **Aggressive fallback (opt-in)** — for known AOD classes, hooks methods whose name contains
    `wall` and that return a `Bitmap` or `Drawable` (at most two parameters).
 
 The module is considered active when:
@@ -66,6 +69,7 @@ The module logs to the LSPosed log with tag `AodWall`:
 - `package ready: ...`
 - `candidate class present: ...` / `candidate hook: ...`
 - `decodeFile wallpaper candidate: ...`
+- `forcing aod_show_lockscreen_wallpaper=1 for AOD wallpaper`
 - `wallpaper loaded 1080x2400 version=...`
 - `failed to hook ...`
 

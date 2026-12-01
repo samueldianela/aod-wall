@@ -146,7 +146,7 @@ fun AodWallApp() {
             }
             hasImage = store.hasImage()
             message = when (result) {
-                ApplyResult.Success -> "Applied. Turn the screen off and on to refresh AOD."
+                ApplyResult.Success -> "Applied. Turn the screen off and on; if unchanged, reboot once to restart AOD Service."
                 ApplyResult.NotConnected -> "LSPosed service is not connected. Open Setup."
                 ApplyResult.NoRemote -> "This framework build has no remote preferences support."
                 ApplyResult.NoImage -> "Choose a photo first."
