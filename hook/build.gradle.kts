@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "dev.samueldianela.aodwall.hook"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 33

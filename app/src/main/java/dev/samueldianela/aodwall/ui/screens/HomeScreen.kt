@@ -126,7 +126,7 @@ fun HomeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 BasicText(
-                    text = "One UI 8.0+ · rooted device · LSPosed (libxposed API 102)",
+                    text = "One UI 8.0+ · rooted device · LSPosed (libxposed API 101+)",
                     style = OneUiText.Label.copy(color = OneUi.TextDisabled),
                 )
                 Spacer(Modifier.height(4.dp))

@@ -9,8 +9,8 @@ AOD Wall has two halves in one APK:
 
 ## Module metadata
 
-- `META-INF/xposed/module.prop`: `minApiVersion=102`, `targetApiVersion=102`,
-  `staticScope=false`, `autoHotReload=false`.
+- `META-INF/xposed/module.prop`: `minApiVersion=101`, `targetApiVersion=101`,
+  `staticScope=false`.
 - `META-INF/xposed/java_init.list`: entry class name.
 - `META-INF/xposed/scope.list`: default scope is AOD Service and System UI.
 

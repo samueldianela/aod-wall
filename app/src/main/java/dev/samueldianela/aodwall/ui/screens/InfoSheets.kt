@@ -83,7 +83,7 @@ fun SetupSheet(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Step("1", "Root the phone and install LSPosed with libxposed API 102.")
+            Step("1", "Root the phone and install LSPosed with libxposed API 101+.")
             Step("2", "Enable AOD Wall in LSPosed and add AOD Service and System UI to its scope.")
             Step("3", "In Samsung Settings, turn on Always On Display and “Show lock screen wallpaper”.")
             Step("4", "Pick a photo here, press Apply, then turn the screen off and on.")
